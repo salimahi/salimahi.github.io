@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 CONTENT = ROOT / "content"
-DOMAIN = "www.salimahismail.com"
+DOMAIN = "salimahismail.com"
 SUBSTACK = "https://salimahismail.substack.com"
 ORDER = "https://barta.shop/listing/c3c80f20aa0a1bac52b7"
 TIDYCAL = "https://tidycal.com/salimah"
