@@ -1,0 +1,72 @@
+<!--meta {"title": "How to Automate Something Repetitive Using Python", "date": 1696165500835, "categories": ["article", "blog", "decision", "operations", "professional", "python"], "tags": ["article", "blog", "decisions", "operations", "python", "professional"], "excerpt": "I didn’t realize I would have actual applications for what I learned in my Automate the Boring Stuff course so quickly! If you have any tasks that require the same sequence of mouse clicks, keyboard taps or anything like that to occur, then I have a time-saver for you!", "image": "/assets/img/6ca5bb93-proof-of-concept.gif", "featured": false}-->
+<p>I didn’t realize I would have actual applications for what I learned in my <a href="https://automatetheboringstuff.com/">Automate the Boring Stuff</a> course so quickly! If you have <em>any </em>tasks that require the same sequence of mouse clicks, keyboard taps or anything like that to occur, then I have a time-saver for you! </p><p>This particular solution should be treated more as a <strong>band-aid </strong>than a final automation, but it’s easy enough to iterate it to that state, once you have all that time you saved back! </p><p>The solution is <a href="https://pyautogui.readthedocs.io/">PyAutoGUI</a> – it’s a python package that lets your scripts control your keyboard and mouse! </p><p>Let’s go through a data entry use-case together, so you can see what I mean.</p><h4><strong>Data Entry Use Case</strong></h4><p>Let’s say you have a list of names, emails and favorite colors on a CSV spreadsheet and you need to submit each one separately through a form. I got ChatGPT to generate it for me and I asked it to make it funny! Here is what I got: </p>
+<table>
+<tbody><tr>
+<th>First Name</th>
+<th>Last Name</th>
+<th>Favorite Color</th>
+</tr>
+<tr>
+<td>Chuck</td>
+<td>Norris</td>
+<td>Roundhouse Red</td>
+</tr>
+<tr>
+<td>Hermione</td>
+<td>Granger</td>
+<td>Magic Purple</td>
+</tr>
+<tr>
+<td>Sherlock</td>
+<td>Holmes</td>
+<td>Elementary Blue</td>
+</tr>
+<tr>
+<td>Deadpool</td>
+<td>Mercenary</td>
+<td>Regenerating Red</td>
+</tr>
+<tr>
+<td>Leia</td>
+<td>Skywalker</td>
+<td>Lightsaber Green</td>
+</tr>
+<tr>
+<td>Harry</td>
+<td>Potter</td>
+<td>Invisibility Cloak Black</td>
+</tr>
+<tr>
+<td>Tony</td>
+<td>Stark</td>
+<td>Iron Man Gold</td>
+</tr>
+<tr>
+<td>Princess</td>
+<td>Peach</td>
+<td>Royal Pink</td>
+</tr>
+<tr>
+<td>Austin</td>
+<td>Powers</td>
+<td>Groovy Blue</td>
+</tr>
+<tr>
+<td>Captain</td>
+<td>Jack Sparrow</td>
+<td>Rum Brown</td>
+</tr>
+</tbody></table>
+<p><strong>Step 1:</strong> Pull the form up on your screen and lock it in place. </p><p>This is important because the code will be based off the physical location of the form on your screen.</p><p><strong>Step 2: </strong>Figure out the coordinates of everywhere your mouse needs to go to complete the task. <br>Once you have PyAutoGUI installed on python, it’s easy. In the main console, enter the following code: </p><p><code>import pyautogui as pag #so you don’t have to type out pyautogui every time <br><br></code>Then, hover your mouse over where you need the coordinates and type in:</p><p><code>pag.position()</code></p><p>And it will return the coordinates.</p><p>Alternatively, if you type: </p><p><code>pag.displayMousePosition()</code></p><p>You will get a live update of coordinates as you move your mouse around. </p><p><strong>Step 3: </strong>Figure out the code to run the task once. <br>This is especially helpful if there are any keyboard shortcuts in the form you want to take advantage of – you can experiment with what works depending on the interface you are using with functions like:</p><p><code>pag.press('enter') #to press the enter button</code></p><p><code>pag.keyDown('tab') #to hold down the tab button</code></p><p><code>pag.keyUp('tab') #to release the tab button</code></p><p><code>pag.hotkey('ctrl','c') #it’s the same thing as doing ctrl+c</code></p><p>In our case, here is what works: </p>
+<figure>
+<img src="/assets/img/544ae149-proof-of-concept.gif" alt="">
+<figcaption>
+</figcaption>
+</figure>
+<p><code>import pyautogui as pag <br>pag.click(-204,-830) #clicking into the first open box<br>pag.write('first name')<br>pag.press('tab')<br>pag.press('last name')<br>pag.press('tab') <br>pag.press('favorite color')<br>pag.press('tab')<br>pag.press('enter') <br>sleep(1) #to allow for the page to load<br>pag.click(-150,-1021) #to click on “submit another response”</code></p><p><br><strong>Step 4 </strong>Update the code so it iterates with all the names in the spreadsheet. </p><p>To make this work, we need to include three more packages: <br><a href="https://pandas.pydata.org/">pandas</a> – for the spreadsheet</p><p><a href="https://www.programiz.com/python-programming/time">time</a> – to build in delays as the form reloads</p><p><a href="https://docs.python.org/3/library/os.html">os</a> - to set up a directory</p><p>Here is what the code looks like now: </p>
+<figure>
+<img src="/assets/img/304da387-full-code.gif" alt="">
+<figcaption>
+</figcaption>
+</figure>
+<p><code>import pyautogui as pag <br>import pandas as pd <br>from time import sleep<br>import os </code></p><p><code>os.chdir('C:/Users/salim/Dropbox/My PC (DESKTOP-F3CUOT7)/Documents/GitHub/atbs/') #to read the file with the data</code></p><p><code># Read the spreadsheet containing the form data<br>data = pd.read_csv('color.csv')</code></p><p><code># Loop through each row of the spreadsheet<br>for index, row in data.iterrows():<br> pag.click(-204,-830) #clicking into the first open box<br> pag.write(row['first name']) #or whatever the column title is.<br> pag.press('tab')<br> pag.press(row['last name']) #or whatever the column title is.<br> pag.press('tab') <br> pag.press(row['favorite color']) #or whatever the column title is.<br> pag.press('tab')<br> pag.press('enter') <br> sleep(1) #to allow for the page to load<br> pag.click(-150,-1021) #to click on “submit another response”<br> sleep(1) #to allow for the page to load</code></p><p>And that’s it! A lot less time and a lot less tedious! </p><p><strong>Pro-tip: </strong>If you see something going wrong, just hit <strong>ctrl+c </strong>in the powershell to cancel the script. </p><p>This tool is really a great problem solver for me, I encourage you to try it out for yourself – <a href="https://github.com/salimahi/atbs">it’s in my public Github repo</a>. </p><p>Do you have other strategies that you want to try? I’d love to run a simulation – if you <a href="/contact/">tell me about it</a>. </p><p>Also, do you want to be notified of my blog post and my other updates once a month? <a href="https://salimahismail.substack.com/">Subscribe to my free substack newsletter 5 on the 9.</a></p>

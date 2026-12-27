@@ -1,0 +1,18 @@
+<!--meta {"title": "Automating Write 7 in 7", "date": 1796133602648, "categories": ["blog", "coding", "control", "decision", "operations", "professional", "article", "chatgpt", "habit"], "tags": ["article", "chatgpt", "creative writing", "habit", "fair", "blog", "coding", "control", "decisions", "operations"], "excerpt": "Write 7 in 7 is a monthly scriptwriting competition that I have been running since July. Given that it is recurring, it all runs on an operational cycle starting with the participants getting a prompt and ending with the winning script being produced as a podcast table read.", "image": "/assets/img/59cd5581-5-architecture.png", "featured": false}-->
+<p><a href="https://write7in7.com/">Write 7 in 7</a> is a monthly scriptwriting competition that I have been running since July. Given that it is recurring, it all runs on an operational cycle starting with the participants getting a prompt and ending with the winning script being produced as a podcast table read.</p><p>Here’s how it works:</p>
+<figure>
+<img src="/assets/img/0139f7a4-9-monthly-lifecycle.png" alt="">
+</figure>
+<p>Simple enough, but to keep everything streamlined, there are lots of little tasks in between. There are spreadsheets to cross-reference, artifacts to create, mail-merged emails with attachments to send out. It adds up.</p><p>For example, to generate the graphic that announces the winners, there are plenty of steps involved. First the de-identified scoring sheet needs to be mapped back to the participants to figure out the winners, their script titles and social handles. That all must be packaged into a graphic that gets added to the website and socials (with a timed reveal at noon on the 22nd), as well as a caption linking back to all the winners.</p><p>At this point, I have had enough reps into the cycle to start automation, and boy, am I on to something neat. With the assistance of Claude Code, I’ve combined the powers of Railway, Google Apps Scripts, Google Service Accounts, Resend and Github Actions, I have outsourced all the tedious, finnicky work.</p><p>Here’s an illustration of what automating generating the winner graphic looks like.</p>
+<figure>
+<img src="/assets/img/9d3550e0-5-architecture.png" alt="">
+</figure>
+<p>I can oversee this work by getting emails reports that confirm things worked correctly and also be reminded to do the manual parts that cannot be automated (yet). Here is the approval email I get when the winner’s graphic is generated.</p>
+<figure>
+<img src="/assets/img/943b3e74-3-approval-email.png" alt="">
+</figure>
+<p>Pretty neat, huh? And it’s far from the only automation. Here’s what I have so far:</p>
+<figure>
+<img src="/assets/img/908f9305-10-monthly-jobs-light.png" alt="">
+</figure>
+<p>Do you think these automations could be helpful to your workflow? <a href="/contact/">Let me know!</a></p><p>—<br>Enjoyed this read? Do you want to be notified of my latest blog posts and other updates about me once a month? <a href="https://salimahismail.substack.com/">Subscribe to my free substack newsletter 5 on the 9.</a></p>

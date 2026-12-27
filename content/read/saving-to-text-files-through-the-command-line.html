@@ -1,0 +1,52 @@
+<!--meta {"title": "Saving to Text Files Through the Command Line (A Python Shortcut)", "date": 1688202000741, "categories": ["operations", "python", "professional", "article", "habit", "blog", "decision"], "tags": ["python", "article", "habit", "blog", "decisions", "operations", "professional", "project management"], "excerpt": "As I near the end of my Automate the Boring Stuff course, I’m learning some very useful tools - especially as a Windows user.  In order to synthesize my learning, I decided to do a little project combining a few new python functionalities I learned.", "image": "/assets/img/5b8822c6-save-to-text.gif", "featured": false}-->
+<p>As I near the end of my <a href="https://automatetheboringstuff.com/">Automate the Boring Stuff</a> course, I’m learning some very useful tools - especially as a Windows user. In order to synthesize my learning, I decided to do a little project combining a few new python functionalities I learned including: </p><p>· Running python scripts from the command line</p><p>· The <a href="https://pypi.org/project/pyperclip/">pyperclip</a> module</p><p>· Opening and editing files</p><p>The final result is a program that will take any block of text you’ve copied and automatically save it as a text file in a preset folder with a few keyboard taps. </p><p>Perhaps you are wondering why this is useful. Here is a quick table comparing the normal set of steps versus the new set: </p>
+<table>
+<thead>
+<tr>
+<th>Step Number</th>
+<th>Old Way</th>
+<th>New Way</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Select the text you want to save.</td>
+<td>Select the text you want to save.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Ctrl + C</td>
+<td>Ctrl + C</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Open Notepad</td>
+<td>Ctrl + R</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Ctrl + V</td>
+<td>Type: savetotxt filename</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Ctrl + S</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Type in filename</td>
+</tr>
+</tbody>
+</table>
+<p>Not only are there fewer steps, but there are also additional time savings from waiting for programs to open and close etc. </p><h4>How to create this for yourself</h4><p><strong>Step 1:</strong>Set up your command line PATH</p><p>This is so that you don’t have to write out the full path to your script every time you’d like to run it (i.e. you just need to write ‘savetotext’ in the run dialogue instead of ‘C:\users\salim\projects\savetotext.py’).</p><p>Go to <strong>Control Panel &gt; System &gt; Advanced System Settings</strong></p><p>In the <strong>Advanced tab</strong>, click on <strong>Environment Variables…</strong></p><p>Then in the variable “Path”, add the directory you want it to pull from. </p>
+<figure>
+<img src="/assets/img/a375165a-path.png" alt="">
+</figure>
+<p><strong>Step 2:</strong>Create the .bat file for your code</p><p>This is so that your code can actually be executable from the command line. </p><p>· Create a file in your python editor.</p><p>· Type in the following code: </p>
+<pre><code>@pyw C:\[the file path you set in step 1]\savetotext.py %*</code></pre>
+<p>· Save this file as savetotext.bat</p>
+<figure>
+<img src="/assets/img/66e386c6-bat-file.png" alt="">
+</figure>
+<p> <strong>Step 3: </strong>Write the code</p><p><code>import sys #so it can run from the command line <br>import pyperclip #so it can access your clipboard</code></p><p><code>text = pyperclip.paste() #saves what's in your clipboard<br>filename = '-'.join(sys.argv[1:]) #saves what's in your clipboard</code></p><p><code>saveFile = open('C:\\Users\\salim\\projects\\saved texts\\' + filename +'.txt','w') #creates the text file in your preset folder<br>saveFile.write(text) #pastes in the text from your clipboard<br>saveFile.close() #closes the file so it doesn't keep running</code></p><p>And that’s it! <a href="/contact/">I’d love to hear</a> if you’ve tried it out or can think of other programs that can be created in a similar way.</p><p>Also, do you want to be notified of my blog post and my other updates once a month? <a href="https://salimahismail.substack.com/">Subscribe to my free substack newsletter 5 on the 9.</a></p><p>See you next month!</p>

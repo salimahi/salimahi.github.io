@@ -1,0 +1,38 @@
+Sitemap lists 228 addresses.
+
+Built 163 pages. Skipped 63 tag/category/shop addresses.
+Pages copied from the rendered page layout (worth a quick look): 29
+  /about
+  /home
+  /thank-you
+  /hire
+  /qualifications
+  /volunteering
+  /project-management
+  /administration
+  /event-planning
+  /policy-procedures
+  /facilitation
+  /testimonials
+  /teal-leadership
+  /listen/write-7-in-7-podcast
+  /listen/the-sr-podcast
+  /listen/skit-skit-pitch
+  /listen/the-project-warrior-podcast
+  /watch/captcha
+  /watch/what-the-hell
+  /watch/bad-grief
+  /watch/a-willing-participant
+  /watch/reflecting-reflection
+  /watch/texas-eclipse-trip-april-2024
+  /watch/nyc-day-trip-sept-2023
+  /watch/fruit-pudding-recipe
+  /watch/coffee-tasting-with-seth
+  /watch/shoe-love-story
+  /watch/christmas-trilogy
+  /watch/ice-cream
+
+Things to check (0):
+
+Files that failed to download (0):
+Built hand-made pages, redirects, CNAME and .nojekyll.
