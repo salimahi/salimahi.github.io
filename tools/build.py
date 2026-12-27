@@ -9,6 +9,7 @@ by plain HTML.
 import html
 import json
 import re
+import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -101,7 +102,9 @@ def fmt_date(ms):
 
 # ---------------------------------------------------------------- template
 
-def page(path, title, description, body):
+def page(path, title, description, body, image=None):
+    # Picture shown when the link is shared (LinkedIn, iMessage and so on).
+    share = f"https://{DOMAIN}{urllib.parse.quote(image or '/assets/img/share.jpg', safe='/%')}"
     nav = "".join(f'<a href="{u}"{" aria-current=page" if path.startswith(u) else ""}>{n}</a>' for n, u in NAV)
     social = (ROOT / "tools/partials/social.html").read_text(encoding="utf-8")
     return f"""<!DOCTYPE html>
@@ -114,6 +117,11 @@ def page(path, title, description, body):
 <link rel="canonical" href="https://{DOMAIN}{path}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://{DOMAIN}{path}">
+<meta property="og:site_name" content="Salimah Ismail">
+<meta property="og:image" content="{share}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Oswald:wght@500&display=swap" rel="stylesheet">
@@ -143,10 +151,15 @@ def page(path, title, description, body):
 """
 
 
-def write(path, title, description, body):
+PAGES = []  # addresses listed in sitemap.xml
+
+
+def write(path, title, description, body, image=None):
+    if not path.endswith(".html"):
+        PAGES.append(path)
     out = DOCS / path.strip("/") / "index.html" if path != "/" else DOCS / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page(path, title, description, body), encoding="utf-8")
+    out.write_text(page(path, title, description, body, image), encoding="utf-8")
 
 
 def head(title, subtitle=""):
@@ -360,7 +373,8 @@ def build_posts(posts):
   <nav class="post-nav" aria-label="More posts">{nav}</nav>
   <aside class="subscribe"><strong>Want to hear about new posts, and what else Salimah is up to?</strong>\n  <p>5 on the 9 is her newsletter, with links to the latest posts on this site and updates on her other projects.</p>\n  <a class="btn" href="{SUBSTACK}">Subscribe to 5 on the 9</a></aside>
 </article>"""
-        write(f'/read/{m["slug"]}/', f'{m["title"]} — Salimah Ismail', m.get("excerpt") or m["title"], body)
+        write(f'/read/{m["slug"]}/', f'{m["title"]} — Salimah Ismail', m.get("excerpt") or m["title"], body,
+              image=m.get("image"))
 
 
 # ---------------------------------------------------------------- media
@@ -558,6 +572,15 @@ def build_redirects():
         print(f"{waiting} redirects waiting for pages that are not built yet")
 
 
+def build_sitemap():
+    urls = "".join(f"<url><loc>https://{DOMAIN}{html.escape(urllib.parse.quote(p, safe='/%'))}</loc></url>\n"
+                   for p in sorted(set(PAGES)))
+    (DOCS / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
+        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n', encoding="utf-8")
+    (DOCS / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: https://{DOMAIN}/sitemap.xml\n",
+                                     encoding="utf-8")
+
+
 def main():
     build_home()
     build_work()
@@ -568,6 +591,7 @@ def main():
     build_contact()
     build_404()
     build_redirects()
+    build_sitemap()
 
 
 if __name__ == "__main__":
