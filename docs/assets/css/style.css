@@ -250,3 +250,5 @@ h2.big{font-size:clamp(2.4rem,4.5vw,3.25rem);margin:0 0 1rem}
 .subscribe p{margin:8px 0 16px}
 .newsletter p{max-width:620px;margin:8px auto 20px}
 @media (max-width:600px){.hero>img{object-position:10% 0}}
+.with-art{display:flex;gap:16px;align-items:center}
+.with-art img{width:120px;height:120px;object-fit:cover;flex:none}

@@ -369,16 +369,22 @@ def opener(slug, label, image, body, play=False):
             f'<div class="prose">{body}</div></details>')
 
 
+PODCAST_PAGES = {"the-project-warrior-podcast": "/media/project-warrior/",
+                 "the-sr-podcast": "/media/sr-podcast/",
+                 "skit-skit-pitch": "/media/skit-skit-pitch/"}
+
+
 def build_media():
     films = "".join(opener(m["slug"], m.get("card") or m["title"], m.get("image"), drop_lead(b), play=True)
                     for m, b in load_folder("watch") if m["slug"] != "watch")
     pods = ""
     for slug in ["write-7-in-7-podcast", "the-project-warrior-podcast", "the-sr-podcast", "skit-skit-pitch"]:
         m, b = load(f"listen/{slug}")
-        if slug == "the-project-warrior-podcast":
-            pods += (f'<div class="work-item" id="{slug}"><a class="cover" href="/media/project-warrior/">'
+        page_url = PODCAST_PAGES.get(slug)
+        if page_url:
+            pods += (f'<div class="work-item" id="{slug}"><a class="cover" href="{page_url}">'
                      f'<img src="{m["image"]}" alt="" loading="lazy"></a><strong>{esc(m["title"])}</strong><br>'
-                     f'<a href="/media/project-warrior/">All episodes &rarr;</a></div>')
+                     f'<a href="{page_url}">All episodes &rarr;</a></div>')
         else:
             pods += opener(slug, m["title"], m.get("image"), strip_chrome(b))
     body = head("Media", "Things I made or things I’m in.") + f"""
@@ -387,9 +393,11 @@ def build_media():
 <section class="section ruled" id="podcasts"><div class="wrap"><h2>Podcasts</h2><div class="gallery">{pods}</div></div></section>"""
     write("/media/", "Media — Salimah Ismail", "Films, videos and podcasts.", body)
     build_warrior()
+    build_sr()
+    build_skit()
 
 
-def episode(m, b):
+def episode(m, b, art=""):
     drive = re.search(r"drive\.google\.com/file/d/([\w-]+)", b)
     player = (f'<iframe class="audio" src="https://drive.google.com/file/d/{drive.group(1)}/preview" '
               f'title="{esc(m["title"])}" loading="lazy" allow="autoplay"></iframe>') if drive else ""
@@ -397,7 +405,10 @@ def episode(m, b):
     text = re.sub(r"<img [^>]*>|</?fig(?:ure|caption)>", "", text)
     text = re.sub(r"<p>\s*</p>", "", text).strip()
     more = f'<details><summary>About this episode</summary><div class="prose">{text}</div></details>' if text else ""
-    return f'<div class="episode" id="{m["slug"]}"><h3>{esc(m["title"])}</h3>{player}{more}</div>'
+    title = f'<h3>{esc(m["title"])}</h3>'
+    if art:
+        title = f'<div class="with-art"><img src="{art}" alt="" loading="lazy">{title}</div>'
+    return f'<div class="episode" id="{m["slug"]}">{title}{player}{more}</div>'
 
 
 def build_warrior():
@@ -415,6 +426,38 @@ def build_warrior():
             + f'<section class="section"><div class="wrap"><div class="prose">{intro}</div><h2>Episodes</h2>{seasons}'
             + f'<div class="prose small">{credits}</div></div></section>')
     write("/media/project-warrior/", "Project Warrior Podcast — Salimah Ismail", m.get("excerpt", ""), body)
+
+
+def podcast_page(slug, intro, episodes, subtitle):
+    m, _ = load(f"listen/{slug}")
+    body = (f'<div class="wrap back"><a href="/media/">&larr; All media</a></div>'
+            + head(m["title"], subtitle)
+            + f'<section class="section"><div class="wrap"><div class="prose">{intro}</div>'
+            + f'<h2>Episodes</h2>{episodes}</div></section>')
+    write(PODCAST_PAGES[slug], f'{m["title"]} — Salimah Ismail', m.get("excerpt", "").split("\n")[0], body)
+
+
+def build_sr():
+    """Episodes are the Drive links in content/listen/the-sr-podcast.html; the link text is the title."""
+    _, b = load("listen/the-sr-podcast")
+    links = re.findall(r'<a href="(https://drive[^"]+)">(.*?)</a>', b, re.S)
+    intro = "".join(p for p in re.findall(r"<p>(?:(?!</p>).)*</p>", b, re.S)
+                    if "drive.google" not in p and "Check out episodes" not in p)
+    eps = "".join(episode({"slug": f"episode-{n}", "title": html.unescape(t)}, f'<a href="{u}">x</a>')
+                  for n, (u, t) in enumerate(links, 1))
+    podcast_page("the-sr-podcast", intro, eps, "Audio episodes about High Reliability.")
+
+
+def build_skit():
+    """Episodes are the linked pictures in content/listen/skit-skit-pitch.html.
+    Numbers come from the audio file names on Drive (there is no episode 9)."""
+    _, b = load("listen/skit-skit-pitch")
+    links = re.findall(r'<a href="(https://drive[^"]+)">\s*<img src="([^"]+)"', b)
+    numbers = [n for n in range(1, len(links) + 2) if n != 9]
+    intro = "".join(p for p in re.findall(r"<p>(?:(?!</p>).)*</p>", b, re.S))
+    eps = "".join(episode({"slug": f"episode-{n}", "title": f"Episode {n}"}, f'<a href="{u}">x</a>', art)
+                  for n, (u, art) in zip(numbers, links))
+    podcast_page("skit-skit-pitch", intro, eps, "A silly show with old friends.")
 
 
 # ---------------------------------------------------------------- about, book, contact, 404
@@ -486,7 +529,7 @@ def redirects():
                     if p.stem != "work-experience"})
     out.update({f"/watch/{p.stem}/": f"/media/#{p.stem}" for p in (CONTENT / "watch").glob("*.html")})
     out.update({f"/listen/{p.stem}/": f"/media/#{p.stem}" for p in (CONTENT / "listen").glob("*.html")})
-    out["/listen/the-project-warrior-podcast/"] = "/media/project-warrior/"
+    out.update({f"/listen/{k}/": v for k, v in PODCAST_PAGES.items()})
     for season in range(1, 5):
         folder = f"pwp-season-{season}"
         out[f"/{folder}/"] = f"/media/project-warrior/#season-{season}"
