@@ -48,7 +48,7 @@ If sending fails with "Invalid grant", reconnect Gmail under Email Services in E
 1. Create a **public** repository (free Pages needs public).
 2. Push this folder to it. Everything in `content/` will be public.
 3. Repository **Settings > Pages**: Source "Deploy from a branch", branch `main`, folder `/docs`.
-4. Same page, **Custom domain**: `www.salimahismail.com`.
+4. Same page, **Custom domain**: `salimahismail.com` (`www` forwards to it).
 5. Recommended: verify `salimahismail.com` under your account's **Settings > Pages > Add a domain**.
 
 ## Cloudflare DNS
@@ -73,7 +73,7 @@ When the domain check passes in Settings > Pages, tick **Enforce HTTPS**.
 
 ## Cancel Squarespace last
 
-Only after the new site loads at www.salimahismail.com, images and audio work, and the contact form
+Only after the new site loads at salimahismail.com, images and audio work, and the contact form
 delivers a test message. First take Squarespace's own backup: **Settings > Import & Export > Export**.
 
 Podcast audio plays from Google Drive, so keep those files shared.
