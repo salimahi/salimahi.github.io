@@ -102,7 +102,10 @@ def fmt_date(ms):
 
 # ---------------------------------------------------------------- template
 
-def page(path, title, description, body, image=None):
+def page(path, title, description, body, image=None, published=None):
+    # Posts give their own date (milliseconds); other pages use the day the site launched.
+    date = datetime.fromtimestamp(published / 1000).astimezone() if published else datetime(2026, 12, 27).astimezone()
+    date = date.isoformat(timespec="seconds")
     # Picture shown when the link is shared (LinkedIn, iMessage and so on).
     share = f"https://{DOMAIN}{urllib.parse.quote(image or '/assets/img/share.jpg', safe='/%')}"
     nav = "".join(f'<a href="{u}"{" aria-current=page" if path.startswith(u) else ""}>{n}</a>' for n, u in NAV)
@@ -117,7 +120,11 @@ def page(path, title, description, body, image=None):
 <link rel="canonical" href="https://{DOMAIN}{path}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{"article" if published else "website"}">
+<meta name="author" content="Salimah Ismail">
+<meta property="article:author" content="Salimah Ismail">
+<meta property="article:published_time" content="{date}">
+<meta name="publish_date" property="og:publish_date" content="{date}">
 <meta property="og:url" content="https://{DOMAIN}{path}">
 <meta property="og:site_name" content="Salimah Ismail">
 <meta property="og:image" content="{share}">
@@ -144,7 +151,7 @@ def page(path, title, description, body, image=None):
 </main>
 <footer class="site-footer">
   <div class="social">{social}</div>
-  <div>&copy; Salimah Ismail {datetime.now().year}</div>
+  <div>&copy; Salimah Ismail <span class="year">{datetime.now().year}</span></div>
 </footer>
 </body>
 </html>
@@ -154,12 +161,12 @@ def page(path, title, description, body, image=None):
 PAGES = []  # addresses listed in sitemap.xml
 
 
-def write(path, title, description, body, image=None):
+def write(path, title, description, body, image=None, published=None):
     if not path.endswith(".html"):
         PAGES.append(path)
     out = DOCS / path.strip("/") / "index.html" if path != "/" else DOCS / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(page(path, title, description, body, image), encoding="utf-8")
+    out.write_text(page(path, title, description, body, image, published), encoding="utf-8")
 
 
 def head(title, subtitle=""):
@@ -374,7 +381,7 @@ def build_posts(posts):
   <aside class="subscribe"><strong>Want to hear about new posts, and what else Salimah is up to?</strong>\n  <p>5 on the 9 is her newsletter, with links to the latest posts on this site and updates on her other projects.</p>\n  <a class="btn" href="{SUBSTACK}">Subscribe to 5 on the 9</a></aside>
 </article>"""
         write(f'/read/{m["slug"]}/', f'{m["title"]} — Salimah Ismail', m.get("excerpt") or m["title"], body,
-              image=m.get("image"))
+              image=m.get("image"), published=m.get("date"))
 
 
 # ---------------------------------------------------------------- media

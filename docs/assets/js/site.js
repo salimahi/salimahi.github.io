@@ -28,3 +28,9 @@ document.addEventListener('DOMContentLoaded',function(){
   openTarget();
 });
 window.addEventListener('hashchange',openTarget);
+
+// Keep the footer copyright year current without rebuilding the site.
+(function(){
+  var year=document.querySelector('.site-footer .year');
+  if(year) year.textContent=Math.max(new Date().getFullYear(), +year.textContent);
+})();
