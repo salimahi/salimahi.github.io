@@ -1,0 +1,43 @@
+name: Publish scheduled post
+
+# GitHub often starts timed runs late, so start early and wait for midnight.
+# Times are UTC: midnight Eastern on January 1 is 05:00 UTC.
+on:
+  schedule:
+    - cron: "17 2 1 1 *"
+    - cron: "47 3 1 1 *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: publish-scheduled
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      TZ: America/New_York
+    steps:
+      - name: Wait for midnight Eastern
+        if: github.event_name == 'schedule'
+        run: |
+          wait=$(( $(date -d "$(date -u +%Y)-01-01T05:00:00Z" +%s) - $(date +%s) ))
+          if [ "$wait" -gt 0 ]; then sleep "$wait"; fi
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Build the site
+        run: python3 tools/build.py
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add docs
+          if git diff --cached --quiet; then echo "Nothing new to publish"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Publish scheduled post"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

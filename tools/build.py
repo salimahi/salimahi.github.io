@@ -8,7 +8,9 @@ by plain HTML.
 """
 import html
 import json
+import os
 import re
+import time
 import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
@@ -54,6 +56,10 @@ def load(path):
 
 def load_folder(folder):
     items = [load(f"{folder}/{p.stem}") for p in (CONTENT / folder).glob("*.html")]
+    # A post dated in the future stays off the site until a build on or after that time.
+    # Set PREVIEW=1 to include it in a local preview.
+    if not os.environ.get("PREVIEW"):
+        items = [x for x in items if (x[0].get("date") or 0) <= time.time() * 1000]
     return sorted(items, key=lambda x: x[0].get("date") or 0, reverse=True)
 
 
