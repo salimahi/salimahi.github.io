@@ -30,6 +30,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          # The build only needs the text and pages, not the large files in docs/assets.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/assets/
       - name: Build the site
         run: python3 tools/build.py
       - name: Publish
