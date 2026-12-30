@@ -553,6 +553,7 @@ def redirects():
            "/cart/": "/your-time-is-here/", "/store/": "/your-time-is-here/",
            "/store/p/your-time-is-here-pre-order/": "/your-time-is-here/",
            "/store/p/book-button-pen/": "/your-time-is-here/"}
+    out["/current-projects/buck-up/"] = "/work/#buck-up"
     out.update({f"/{s}/": f"/work/#{s}" for s in SERVICES})
     for folder in ("current-projects", "work-experience"):
         out.update({f"/{folder}/{p.stem}/": f"/work/#{p.stem}" for p in (CONTENT / folder).glob("*.html")
