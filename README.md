@@ -15,6 +15,30 @@ A plain HTML/CSS site for GitHub Pages. No monthly fee, nothing to install besid
 
 Then open http://localhost:8000. `check.py` lists any broken links.
 
+## Publish a post (no Claude needed)
+
+Write it in Word (from Google Docs: File > Download > Microsoft Word). In PowerShell, in this folder:
+
+    .\publish "C:\path\to\My post.docx"
+
+Or drag the file onto `publish.cmd`. It asks for the title, categories, summary and go-live time, opens a
+preview, and pushes only if you type `y`.
+
+| To | Run |
+|---|---|
+| Fix a post you wrote in Word | publish the file again with the same title, and confirm replacing |
+| Fix a typo, or any older post | `.\publish edit my-post-name` |
+| Take a post down | `.\publish remove my-post-name` |
+
+`my-post-name` is the end of the post's web address.
+
+- **Scheduling:** enter `2027-01-09` (9:00 am) or `2027-01-09 14:30`. GitHub checks every hour, so the post
+  appears within about an hour after that, sometimes later. The text is visible in the repository before then.
+- GitHub turns off timed jobs after 60 days with no repository activity, and emails you first.
+- **It won't run with unfinished changes** in `content/`, `docs/` or `tools/`. Commit them first.
+- Tables, footnotes, text boxes and cropped pictures are refused, so nothing gets silently lost.
+- Photos are published as they are in the file, so shrink large ones first.
+
 ## Adding things
 
 Or ask Claude Code, for example "add a post called ... with this text".

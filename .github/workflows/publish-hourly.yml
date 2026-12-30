@@ -1,0 +1,45 @@
+name: Publish due posts
+
+# Posts dated in the future stay off the site until a build after their time.
+# This checks every hour. GitHub may start timed runs late.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: publish-hourly
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      TZ: America/New_York
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          # The build only needs the text and pages, not the large files in docs/assets.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/assets/
+      - name: Build the site
+        run: python3 tools/build.py
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Put back pages that differ only in line endings.
+          git diff --name-only -z | while IFS= read -r -d '' file; do
+            if git diff --quiet --ignore-space-at-eol -- "$file"; then git checkout -q -- "$file"; fi
+          done
+          git add docs
+          if git diff --cached --quiet; then echo "Nothing new to publish"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Publish scheduled post"
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
