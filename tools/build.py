@@ -565,6 +565,11 @@ def redirects():
         out[f"/{folder}/"] = f"/media/project-warrior/#season-{season}"
         out.update({f"/{folder}/{p.stem}/": f"/media/project-warrior/#{p.stem}"
                     for p in (CONTENT / folder).glob("*.html")})
+    # Renamed posts list their old names, so old links still work.
+    for path in (CONTENT / "read").glob("*.html"):
+        for old in load(f"read/{path.stem}")[0].get("aliases", []):
+            if not (CONTENT / "read" / f"{old}.html").exists():
+                out[f"/read/{old}/"] = f"/read/{path.stem}/"
     return out
 
 

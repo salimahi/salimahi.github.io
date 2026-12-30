@@ -3,6 +3,7 @@
 
     .\\publish "My post.docx"      new post, or replace the one with the same title
     .\\publish edit my-post-name   fix a post in Notepad
+    .\\publish rename old new      change a post's web address (the old one forwards)
     .\\publish remove my-post-name take a post down
 
 Nothing is pushed until you have seen the preview and typed y.
@@ -329,6 +330,20 @@ def write_post(path, meta, body):
     path.write_text(head + body, encoding="utf-8", newline="\n")
 
 
+def renamed_to(slug):
+    """The post that used to be called slug, if there is one."""
+    for path in (ROOT / "content" / "read").glob("*.html"):
+        if slug in read_post(path)[0].get("aliases", []):
+            return path.stem
+    return None
+
+
+def relink(text, old, new):
+    """Point links on this site from /read/old/ to /read/new/."""
+    before = r'(href="|"script_url": "|salimahismail\.com)'
+    return re.sub(before + f'/read/{re.escape(old)}(?=[/"#?])', lambda m: f"{m.group(1)}/read/{new}", text)
+
+
 def parse_when(text, current):
     """'' keeps current. 'YYYY-MM-DD' means 9:00, 'YYYY-MM-DD HH:MM' that time. Returns milliseconds."""
     text = text.strip()
@@ -535,6 +550,8 @@ def publish(source):
     slug = slugify(title)
     if not slug:
         raise Stop("The title needs at least one letter or number.")
+    if not post_path(slug).exists() and renamed_to(slug):
+        slug = renamed_to(slug)
     path = post_path(slug)
     old = {}
     if path.exists():
@@ -629,17 +646,55 @@ def keep_copy(path, before):
         print(f"Your edited text is saved in {copy}")
 
 
+def rename(current, wanted):
+    preflight()
+    current = existing(current)
+    new = slugify(wanted)
+    if not new:
+        raise Stop("The new name needs at least one letter or number.")
+    if new == current:
+        raise Stop(f"The post is already called {new}. To change only its title, use: publish edit {new}")
+    if post_path(new).exists() or renamed_to(new) not in (None, current):
+        raise Stop(f"Another post already uses the name {new}.")
+    meta, body = read_post(post_path(current))
+    title = ask("Title", meta.get("title", ""))
+    aliases = [a for a in meta.get("aliases", []) if a != new] + [current]
+    date = meta.get("date", 0)
+    try:
+        write_post(post_path(new), {**meta, "title": title, "aliases": aliases}, body)
+        post_path(current).unlink()
+        for file in (ROOT / "content").rglob("*"):
+            if file.suffix in (".html", ".json"):
+                before = file.read_bytes().decode("utf-8")
+                after = relink(before, current, new)
+                if after != before:
+                    file.write_bytes(after.encode("utf-8"))
+        for name in (current, new):
+            page = ROOT / "docs" / "read" / name
+            if page.exists():
+                shutil.rmtree(page)
+        done = finish(new, date, f"Rename post: {current} to {new}")
+    except BaseException:
+        undo()
+        raise
+    if not done:
+        undo()
+        print("Cancelled. Nothing was published or changed.")
+
+
 def remove(slug):
     preflight()
     slug = existing(slug)
-    title = read_post(post_path(slug))[0].get("title", slug)
+    meta = read_post(post_path(slug))[0]
+    title = meta.get("title", slug)
     if not yes(f'Take down "{title}"?'):
         return
     try:
         post_path(slug).unlink()
-        page = ROOT / "docs" / "read" / slug
-        if page.exists():
-            shutil.rmtree(page)
+        for name in [slug, *meta.get("aliases", [])]:
+            page = ROOT / "docs" / "read" / name
+            if page.exists() and not post_path(name).exists():
+                shutil.rmtree(page)
         build()
         done = look("/writing/")
         if done and commit_and_push(f"Remove post: {title}"):
@@ -656,9 +711,11 @@ def main(argv):
     try:
         if len(argv) == 2 and argv[0] == "edit":
             edit(argv[1])
+        elif len(argv) == 3 and argv[0] == "rename":
+            rename(argv[1], argv[2])
         elif len(argv) == 2 and argv[0] == "remove":
             remove(argv[1])
-        elif len(argv) == 1 and argv[0] not in ("edit", "remove", "-h", "--help"):
+        elif len(argv) == 1 and argv[0] not in ("edit", "rename", "remove", "-h", "--help"):
             publish(Path(argv[0]).resolve())
         else:
             print(__doc__)

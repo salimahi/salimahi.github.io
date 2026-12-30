@@ -92,6 +92,12 @@ class Helpers(unittest.TestCase):
     def test_slug(self):
         self.assertEqual(publish.slugify("I left you and it’s your fault!"), "i-left-you-and-its-your-fault")
 
+    def test_relink(self):
+        text = ('<a href="/read/a/">x</a> <a href="https://www.salimahismail.com/read/a#top">y</a> '
+                '<a href="/read/a-longer/">z</a> <a href="https://example.com/read/a/">other site</a>')
+        self.assertEqual(publish.relink(text, "a", "b"),
+                         text.replace('"/read/a/', '"/read/b/', 1).replace("com/read/a#", "com/read/b#"))
+
     def test_when(self):
         self.assertEqual(publish.parse_when("", 5), 5)
         self.assertEqual(publish.parse_when("2027-01-09", 5), int(datetime(2027, 1, 9, 9).timestamp() * 1000))

@@ -28,6 +28,7 @@ preview, and pushes only if you type `y`.
 |---|---|
 | Fix a post you wrote in Word | publish the file again with the same title, and confirm replacing |
 | Fix a typo, or any older post | `.\publish edit my-post-name` |
+| Change its web address | `.\publish rename old-name new-name` (the old address forwards to the new one) |
 | Take a post down | `.\publish remove my-post-name` |
 
 `my-post-name` is the end of the post's web address.
